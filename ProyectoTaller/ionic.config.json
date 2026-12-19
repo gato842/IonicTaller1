@@ -1,0 +1,7 @@
+{
+  "name": "ProyectoTaller",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

@@ -1,0 +1,27 @@
+.returns-panel {
+  width: min(100%, 48rem);
+  margin: 0 auto;
+}
+
+.session-label {
+  color: var(--ion-color-medium);
+}
+
+.state-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+ion-segment {
+  margin: 1rem 0;
+}
+
+ion-card h2 {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+}

@@ -1,0 +1,61 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Iniciar sesión</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <main class="login-panel">
+    <h1>Consulta tus préstamos</h1>
+    <p>Ingresa con tu cuenta para ver los préstamos pendientes.</p>
+
+    @if (notice) {
+    <ion-text color="medium" role="status"><p>{{ notice }}</p></ion-text>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
+      <ion-item>
+        <ion-input
+          label="Usuario"
+          labelPlacement="stacked"
+          formControlName="login"
+          autocomplete="username"
+          autocapitalize="off"
+          [attr.aria-invalid]="loginForm.controls.login.touched && loginForm.controls.login.invalid"
+        ></ion-input>
+      </ion-item>
+      @if (loginForm.controls.login.touched && loginForm.controls.login.invalid) {
+      <ion-text color="danger"><small>Ingresa tu usuario.</small></ion-text>
+      }
+
+      <ion-item>
+        <ion-input
+          label="Contraseña"
+          labelPlacement="stacked"
+          formControlName="password"
+          [type]="passwordVisible ? 'text' : 'password'"
+          autocomplete="current-password"
+          [attr.aria-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+        ></ion-input>
+        <ion-button
+          type="button"
+          fill="clear"
+          slot="end"
+          [attr.aria-label]="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          (click)="passwordVisible = !passwordVisible"
+        >
+          {{ passwordVisible ? 'Ocultar' : 'Mostrar' }}
+        </ion-button>
+      </ion-item>
+      @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+      <ion-text color="danger"><small>Ingresa tu contraseña.</small></ion-text>
+      } @if (errorMessage) {
+      <ion-text color="danger" role="alert"><p>{{ errorMessage }}</p></ion-text>
+      }
+
+      <ion-button class="submit-button" type="submit" expand="block" [disabled]="loading">
+        {{ loading ? 'Ingresando…' : 'Iniciar sesión' }}
+      </ion-button>
+    </form>
+  </main>
+</ion-content>

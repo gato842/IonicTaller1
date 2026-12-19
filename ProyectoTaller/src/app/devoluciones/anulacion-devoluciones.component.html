@@ -1,0 +1,91 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Anulación de devoluciones</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/prestamos">Préstamos</ion-button>
+      <ion-button (click)="logout()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content pullingText="Desliza para actualizar"></ion-refresher-content>
+  </ion-refresher>
+
+  <main class="returns-panel">
+    <h1 class="page-title">Anulación de devoluciones</h1>
+    <p class="session-label">Sesión: {{ username }}</p>
+    <p>Consulta las devoluciones registradas y anula una devolución si necesitas revertirla.</p>
+
+    <ion-segment [value]="filter" (ionChange)="changeFilter($event.detail.value)">
+      <ion-segment-button value="active"><ion-label>Activas</ion-label></ion-segment-button>
+      <ion-segment-button value="annulled"><ion-label>Anuladas</ion-label></ion-segment-button>
+      <ion-segment-button value="all"><ion-label>Todas</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <ion-button expand="block" fill="outline" (click)="loadReturns()" [disabled]="loading">
+      Actualizar devoluciones
+    </ion-button>
+
+    @if (noticeMessage) {
+      <ion-text color="success" role="status"><p>{{ noticeMessage }}</p></ion-text>
+    }
+    @if (errorMessage) {
+      <ion-text color="danger" role="alert"><p>{{ errorMessage }}</p></ion-text>
+      <ion-button expand="block" (click)="loadReturns()">Reintentar</ion-button>
+    }
+
+    @if (loading || !hasLoaded) {
+      <div class="state-message" role="status">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Cargando devoluciones…</span>
+      </div>
+    } @else if (!errorMessage && returns.length === 0) {
+      <p class="state-message" role="status">No hay devoluciones en este filtro.</p>
+    } @else if (!errorMessage) {
+      @for (item of returns; track item.codd ?? $index) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Devolución {{ item.codd ?? 'sin código' }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p><strong>Estado:</strong> <ion-badge [color]="item.estado === 1 ? 'success' : 'medium'">{{ returnStatusLabel(item.estado) }}</ion-badge></p>
+            <p><strong>Fecha:</strong> {{ formatDate(item.fecha) }}</p>
+            <p><strong>Préstamo:</strong> {{ item.mprestamo?.codp ?? 'No disponible' }}</p>
+            <p><strong>Prestatario:</strong> {{ borrowerName(item) }}</p>
+            <p><strong>CI:</strong> {{ item.mprestamo?.ci?.ci ?? 'No disponible' }}</p>
+            <p><strong>Registrada por:</strong> {{ item.usuario?.username ?? 'No disponible' }}</p>
+
+            <h2>Ejemplares devueltos</h2>
+            @if (item.detalles.length === 0) {
+              <p>No hay ejemplares asociados en la respuesta.</p>
+            } @else {
+              <ion-list lines="none">
+                @for (detail of item.detalles; track detail.coddv ?? $index) {
+                  <ion-item>
+                    <ion-label class="ion-text-wrap">
+                      @if (detail.ejemplar; as copy) {
+                        <h3>{{ copy.texto?.titulo ?? 'Texto no disponible' }}</h3>
+                        <p>Inventario: {{ copy.codinv ?? 'No disponible' }}</p>
+                        <p>ISBN: {{ copy.texto?.isbn ?? 'No disponible' }}</p>
+                      } @else {
+                        <p>El servidor no devolvió el detalle del ejemplar.</p>
+                      }
+                    </ion-label>
+                  </ion-item>
+                }
+              </ion-list>
+            }
+
+            @if (item.estado === 1) {
+              <ion-button color="danger" expand="block" (click)="confirmCancel(item)" [disabled]="loading || item.codd === null">
+                Anular devolución
+              </ion-button>
+            }
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+  </main>
+</ion-content>

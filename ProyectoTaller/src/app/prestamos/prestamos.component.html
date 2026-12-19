@@ -1,0 +1,95 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mis préstamos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/anular-devoluciones">Anulaciones</ion-button>
+      <ion-button fill="clear" (click)="logout()">Cerrar sesión</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content
+      pullingText="Desliza para actualizar"
+      refreshingSpinner="crescent"
+    ></ion-refresher-content>
+  </ion-refresher>
+
+  <main class="loans-panel">
+    @if (profile; as sessionProfile) {
+      <section class="welcome" aria-label="Usuario autenticado">
+        <p>Sesión: {{ username }}</p>
+        @if (sessionProfile.nombre) {
+          <p>{{ sessionProfile.nombre }}</p>
+        }
+        @if (sessionProfile.cedula !== undefined && sessionProfile.cedula !== null) {
+          <p>CI: {{ sessionProfile.cedula }}</p>
+        }
+      </section>
+    }
+
+    <ion-button expand="block" fill="outline" (click)="loadLoans()" [disabled]="loading">
+      Actualizar préstamos
+    </ion-button>
+
+    @if (loading || !hasLoaded) {
+      <div class="state-message" role="status">
+        <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+        <span>Cargando préstamos…</span>
+      </div>
+    } @else if (errorMessage) {
+      <section class="state-message" role="alert">
+        <ion-text color="danger"><p>{{ errorMessage }}</p></ion-text>
+        <ion-button (click)="loadLoans()">Reintentar</ion-button>
+      </section>
+    } @else if (loans.length === 0) {
+      <p class="state-message" role="status">No tienes préstamos registrados.</p>
+    } @else {
+      @for (loan of loans; track loan.codp ?? $index) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Préstamo {{ loan.codp ?? 'No disponible' }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p>Estado: {{ loanStatusLabel(loan.estado) }}</p>
+            <p>Fecha de registro: {{ formatDate(loan.fecha) }}</p>
+            <p>Inicio: {{ formatDate(loan.fini) }}</p>
+            <p>Fin / vencimiento: {{ formatDate(loan.ffin) }}</p>
+            <p>Tipo de préstamo (código): {{ loan.tipopres ?? 'No disponible' }}</p>
+            <p>Prestatario: {{ borrowerName(loan) }}</p>
+            <p>CI del prestatario: {{ loan.ci?.ci ?? 'No disponible' }}</p>
+            <p>Usuario asociado: {{ loan.usuario?.username ?? 'No disponible' }}</p>
+
+            <h2>Ejemplares</h2>
+            @if ((loan.dprestamos ?? []).length === 0) {
+              <p>No hay detalles de ejemplares para este préstamo.</p>
+            } @else {
+              <ion-list lines="none">
+                @for (detail of (loan.dprestamos ?? []); track detail.coddp ?? $index) {
+                  <ion-item>
+                    <ion-label class="ion-text-wrap">
+                      @if (detail.ejemplar; as copy) {
+                        <h3>Ejemplar {{ copy.codinv ?? 'No disponible' }}</h3>
+                        <p>Disponibilidad: {{ availabilityLabel(copy.disponible) }}</p>
+                        @if (copy.texto; as text) {
+                          <p>Título: {{ text.titulo || 'Título no registrado' }}</p>
+                          <p>ISBN: {{ text.isbn || 'ISBN no disponible' }}</p>
+                        } @else {
+                          <p>El ejemplar no tiene texto asociado.</p>
+                        }
+                      } @else {
+                        <p>Ejemplar no disponible.</p>
+                      }
+                      <p>Detalle: {{ detailStatusLabel(detail.estado) }}</p>
+                    </ion-label>
+                  </ion-item>
+                }
+              </ion-list>
+            }
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+  </main>
+</ion-content>
